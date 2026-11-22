@@ -1,0 +1,24 @@
+# Component-level eval of the categorise step: production prompt against variants, same inputs, same model.
+# Run from the repo root:  npm run eval:categorise   (see README; needs OPENROUTER_API_KEY in .env)
+description: Categorise step, prompt variants against last year's human labels
+
+prompts:
+  - id: file://prompts.ts:baseline
+    label: baseline
+  - id: file://prompts.ts:withQuestion
+    label: with-question
+
+providers:
+  # Same model as production (primary of the categorise agent). Temperature 1 matches the production default.
+  - id: openrouter:anthropic/claude-haiku-4.5
+    label: haiku-4.5
+    config:
+      temperature: 1
+      max_tokens: 8192
+
+tests: file://tests.ts:generateTests
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assert.ts:categorySetF1
