@@ -43,6 +43,8 @@ Translations score chrF 58.6 against the human ones (floor for an untranslated q
   chrF, validated against sacrebleu, and the three reference problems found by reading the worst cases.
 - [Note 4: The question column was mostly the analyst's filing](docs/notes/04-the-question-column.md)
   Matching quotes back to the raw export, 41% had been moved, and a correction to a number in Note 1.
+- [Note 5: Showing the model the survey question did not clearly help](docs/notes/05-question-experiment.md)
+  First promptfoo experiment: +0.014 micro F1 [-0.030, +0.057], about the size of the run-to-run noise.
 
 ## Method in short
 
@@ -70,6 +72,9 @@ src/scripts/score-run.ts      join to gold, score, write private detail + public
 src/scripts/run-cost.ts       measured cost from saved n8n executions
 src/scripts/taxonomy-*.ts     checks that the old labels still fit today's taxonomy
 src/scripts/attach-questions.ts  match quotes to the raw export to recover the question actually answered
+src/pipeline/categorise.ts    local copy of the production prompt rendering and post-processing
+evals/categorise/             promptfoo config, prompt variants, test cases and assertion
+src/scripts/score-promptfoo.ts  score a promptfoo run: repeats, noise, paired comparison, cost
 tools/crosscheck_sklearn.py   recompute the metrics with scikit-learn
 results/                      aggregate results per run (public)
 docs/                         method and learning notes
@@ -91,6 +96,14 @@ npm run run-cost -- --since <run start, ISO> --out <DATA_DIR>/runs/<run name>/co
 npm run score-run -- --run <run name> --sample sample-v1 --split dev --cost cost.json --public results/<run name>.md
 ```
 
+Prompt experiments call the model directly. They need `OPENROUTER_API_KEY` in `.env` and the production prompt
+text under `DATA_DIR/prompts` (private, not in this repo).
+
+```
+npm run eval:categorise -- --repeat 2 --no-cache -o <DATA_DIR>/runs/<name>/promptfoo.json
+npm run score-promptfoo -- --results <that file> --sample sample-v1 --reference <run name> --public results/<name>.md
+```
+
 ## Data and privacy
 
 No client data is in this repo: no quotes, translations, per-quote labels, client name, hostnames or keys.
@@ -98,9 +111,7 @@ Results are published as aggregates only, with categories by code.
 
 ## Next
 
-- Component-level experiments with promptfoo: call the categorise prompt directly against gold, so prompt
-  ideas cost cents and minutes, then confirm winners end to end.
-- First experiment: show the categoriser the survey question the quote answers, taken from the raw export
-  (Note 4). It covers the 142 dev quotes with a known question; analysts follow the question for 48.5% of labels,
-  the pipeline for 35.6%.
+- Error analysis: read a sample of the disagreements between model and analysts and sort them into types, to see
+  what a prompt change could fix and how high the score can realistically go (Note 5).
 - An LLM judge for translation meaning on the low-chrF tail (Note 3).
+- Confirm any winning change end to end on staging, then score the untouched test split once.
