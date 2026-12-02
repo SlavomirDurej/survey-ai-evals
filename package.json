@@ -23,7 +23,9 @@
     "translation-score": "node --env-file-if-exists=.env --import tsx src/scripts/translation-score.ts",
     "attach-questions": "node --env-file-if-exists=.env --import tsx src/scripts/attach-questions.ts",
     "score-promptfoo": "node --env-file-if-exists=.env --import tsx src/scripts/score-promptfoo.ts",
-    "eval:categorise": "node --env-file-if-exists=.env node_modules/promptfoo/dist/src/main.js eval -c evals/categorise/promptfooconfig.yaml --no-progress-bar"
+    "eval:categorise": "node --env-file-if-exists=.env node_modules/promptfoo/dist/src/main.js eval -c evals/categorise/promptfooconfig.yaml --no-progress-bar",
+    "disagreements": "node --env-file-if-exists=.env --import tsx src/scripts/disagreements.ts",
+    "error-analysis": "node --env-file-if-exists=.env --import tsx src/scripts/error-analysis.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

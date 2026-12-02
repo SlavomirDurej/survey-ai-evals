@@ -45,6 +45,8 @@ Translations score chrF 58.6 against the human ones (floor for an untranslated q
   Matching quotes back to the raw export, 41% had been moved, and a correction to a number in Note 1.
 - [Note 5: Showing the model the survey question did not clearly help](docs/notes/05-question-experiment.md)
   First promptfoo experiment: +0.014 micro F1 [-0.030, +0.057], about the size of the run-to-run noise.
+- [Note 6: Reading the disagreements, the model is clearly wrong in fewer than half](docs/notes/06-error-analysis.md)
+  60 disagreements read and coded: overlapping categories are the biggest cause, and the score understates the model.
 
 ## Method in short
 
@@ -75,6 +77,8 @@ src/scripts/attach-questions.ts  match quotes to the raw export to recover the q
 src/pipeline/categorise.ts    local copy of the production prompt rendering and post-processing
 evals/categorise/             promptfoo config, prompt variants, test cases and assertion
 src/scripts/score-promptfoo.ts  score a promptfoo run: repeats, noise, paired comparison, cost
+src/scripts/disagreements.ts  classify disagreements and draw a sample for reading
+src/scripts/error-analysis.ts tally the hand-coded sample and check its patterns across the split
 tools/crosscheck_sklearn.py   recompute the metrics with scikit-learn
 results/                      aggregate results per run (public)
 docs/                         method and learning notes
@@ -111,7 +115,8 @@ Results are published as aggregates only, with categories by code.
 
 ## Next
 
-- Error analysis: read a sample of the disagreements between model and analysts and sort them into types, to see
-  what a prompt change could fix and how high the score can realistically go (Note 5).
+- A human spot-check of the error-analysis codes, which were a first pass by an LLM (Note 6).
+- Human agreement: a second analyst labels about 50 dev quotes blind, to give the realistic ceiling.
+- A prompt experiment with short category definitions and the shortage rule, aimed at the biggest error group.
 - An LLM judge for translation meaning on the low-chrF tail (Note 3).
 - Confirm any winning change end to end on staging, then score the untouched test split once.
